@@ -48,7 +48,8 @@
   }
   .card:focus { outline: none; }
   .burst .card { opacity: 1; transform: none; pointer-events: auto; transition: opacity .5s .35s, transform .9s cubic-bezier(.3, 1.4, .5, 1) .35s; }
-  .card h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 13vw, 3.4rem); line-height: 1.05; margin-bottom: 1rem; }
+  .card h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(2.6rem, 13vw, 3.4rem); line-height: 1.05; margin-bottom: .8rem; }
+  .card .names { font-family: var(--serif); font-size: 1.75rem; line-height: 1.2; color: #1b4aa6; margin-bottom: .9rem; overflow-wrap: anywhere; }
   .card p { font-size: 1.2rem; line-height: 1.5; }
   .sign { font-family: var(--serif); font-size: 1.6rem; margin-top: 1.3rem; }
   .rise { opacity: 0; transform: translateY(12px); }
@@ -97,7 +98,7 @@
   </div>
 
   <div class="intro">
-    <p>I have something to say</p>
+    <p id="introText">I have something to say</p>
     <button class="star" id="star" type="button" aria-label="Tap the star to open"><svg viewBox="-62 -62 124 124" aria-hidden="true"><use href="#starShape" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round"/><use href="#starShape" fill="#ffd23f"/></svg></button>
     <span class="hint" aria-hidden="true">Tap the star</span>
   </div>
@@ -106,8 +107,9 @@
     <svg class="stk s1" viewBox="-62 -62 124 124" aria-hidden="true"><use href="#starShape" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round"/><use href="#starShape" fill="#ffd23f"/><text x="0" y="12" text-anchor="middle" font-family="Young Serif, Georgia, serif" font-size="32" fill="#0a1f55">20</text></svg>
     <svg class="stk s2" viewBox="-62 -62 124 124" aria-hidden="true"><use href="#starShape" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round"/><use href="#starShape" fill="#dbeaff"/></svg>
     <h1 class="rise" style="--d:.8s">Thank you!</h1>
-    <p class="rise" style="--d:1.05s">for every birthday wish. Each message made my 20th birthday a little brighter.</p>
-    <p class="sign rise" style="--d:1.3s">Jonathan</p>
+    <p class="names rise" id="names" style="--d:1.05s" hidden></p>
+    <p class="rise" style="--d:1.3s">for every birthday wish. Each message made my 20th birthday a little brighter.</p>
+    <p class="sign rise" style="--d:1.55s">Jonathan</p>
   </section>
 </main>
 
@@ -116,6 +118,29 @@
   const star = document.getElementById("star");
   const card = document.getElementById("card");
   const r = (a, b) => a + Math.random() * (b - a);
+
+  /* Names come from the link, e.g. thanks.html?cece+rachel  or  thanks.html?to=Mary Ann, Rachel */
+  function getNames() {
+    let raw = null;
+    try {
+      const q = new URLSearchParams(location.search);
+      raw = q.get("to") ?? q.get("names");
+      if (raw === null && location.search.length > 1 && !location.search.includes("="))
+        raw = decodeURIComponent(location.search.slice(1).replace(/\+/g, " "));
+    } catch (e) { return []; }
+    if (!raw) return [];
+    const parts = /[,&]|\band\b/i.test(raw) ? raw.split(/\s*(?:,|&|\band\b)\s*/i) : raw.trim().split(/\s+/);
+    return parts.map(n => n.trim()).filter(Boolean).slice(0, 8)
+      .map(n => n.slice(0, 24).replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()));
+  }
+  const names = getNames();
+  if (names.length) {
+    const label = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
+    document.getElementById("names").textContent = label;
+    document.getElementById("names").hidden = false;
+    document.getElementById("introText").textContent = "This one is for " + label;
+    document.title = "Thank you, " + label;
+  }
 
   star.addEventListener("click", () => {
     if (stage.classList.contains("burst")) return;
